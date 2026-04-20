@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>الخريطة الرئيسية | GeoNex Maps</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.min.css" />
+    <link rel="stylesheet" href="css/map.css">
+    <link rel="stylesheet" href="css/drawing.css">
+</head>
+
+<body>
+    <div class="map-page">
+
+        <div id="map"></div>
+
+        <!-- أزرار التكبير والتصغير -->
+        <div class="custom-zoom-buttons">
+            <button class="custom-zoom-btn" id="zoomInBtn">+</button>
+            <button class="custom-zoom-btn" id="zoomOutBtn">-</button>
+        </div>
+
+        <!-- شريط معلومات الخريطة -->
+        <div class="map-info-panel" id="mapInfoPanel">
+            <div class="info-row">
+                <i class="fas fa-map-marker-alt"></i>
+                <span id="infoLat">0.000000</span>
+                <span>,</span>
+                <span id="infoLng">0.000000</span>
+            </div>
+            <div class="info-row">
+                <i class="fas fa-search-location"></i>
+                <span>تكبير: </span>
+                <span id="infoZoom">0</span>
+            </div>
+            <div class="info-row">
+                <i class="fas fa-layer-group"></i>
+                <span>الطبقة: </span>
+                <span id="infoLayer">Google Earth</span>
+            </div>
+            <div class="info-row">
+                <i class="fas fa-arrows-alt"></i>
+                <span>المقياس: </span>
+                <span id="infoScale">1:0</span>
+            </div>
+        </div>
+
+        <!-- شريط الأدوات الإضافية -->
+        <div class="tools-bar">
+            <div class="tool-item" id="measureAreaBtn">
+                <i class="fas fa-draw-polygon"></i>
+                <span>قياس مساحة</span>
+            </div>
+            <div class="tool-item" id="searchLocationBtn">
+                <i class="fas fa-search"></i>
+                <span>بحث</span>
+            </div>
+            <div class="tool-item" id="fullscreenBtn">
+                <i class="fas fa-expand"></i>
+                <span>ملء الشاشة</span>
+            </div>
+            <div class="tool-item" id="exportMapBtn">
+                <i class="fas fa-camera"></i>
+                <span>تصدير صورة</span>
+            </div>
+            <div class="tool-item" id="layerTableBtn">
+                <i class="fas fa-table-list"></i>
+                <span>جدول الطبقات</span>
+            </div>
+        </div>
+
+        <!-- نافذة البحث -->
+        <div class="search-container" id="searchContainer" style="display: none;">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="ابحث عن مدينة، شارع، معلم...">
+                <button id="closeSearchBtn"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="searchResults" class="search-results">
+                <div class="empty-results">✏️ اكتب كلمة للبحث عن الأماكن...</div>
+            </div>
+        </div>
+
+        <!-- جدول الطبقات -->
+        <div class="layer-table-container" id="layerTableContainer" style="display: none;">
+            <div class="layer-table-header">
+                <h4><i class="fas fa-table-list"></i> جدول الطبقات</h4>
+                <button id="closeLayerTable"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="layer-table-content">
+                <table id="layerTable">
+                    <thead>
+                        <tr><th>#</th><th>اسم الطبقة</th><th>النوع</th><th>الشفافية</th><th>إظهار</th><th>حذف</th></tr>
+                    </thead>
+                    <tbody id="layerTableBody">
+                        <tr class="empty-row"><td colspan="6">لا توجد طبقات مضافة</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- نتيجة قياس المساحة -->
+        <div id="areaMeasureResult" class="area-measure-result" style="display: none;">
+            <div class="area-measure-content">
+                <i class="fas fa-draw-polygon"></i>
+                <span id="areaMeasureValue">0</span>
+                <span id="areaMeasureUnit">م²</span>
+                <button id="closeAreaResult"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+
+        <!-- الأزرار العلوية -->
+        <div class="top-buttons">
+            <div class="top-item" id="logoItem">
+                <div class="user-avatar" id="userAvatar">
+                    <img id="avatarImage" class="avatar-img" style="display: none;" alt="Profile">
+                    <span id="avatarInitials">GN</span>
+                </div>
+                <div class="user-info">
+                    <div class="user-name-wrapper">
+                        <span class="maps-text">Maps</span>
+                        <span class="geonex-text">GeoNex</span>
+                    </div>
+                    <span id="userStatus" class="user-status">مرحباً بك</span>
+                </div>
+            </div>
+            <div class="top-item" id="layersItem">
+                <i class="fas fa-layer-group"></i>
+                <span>BaseMap</span>
+                <i class="fas fa-chevron-down" id="dropdownArrow"></i>
+            </div>
+            <div class="top-item" id="addLayerItem">
+                <i class="fas fa-upload"></i>
+                <span>Add Layer</span>
+            </div>
+            <div class="top-item" id="measureDistanceItem">
+                <i class="fas fa-ruler-combined"></i>
+                <span>قياس الطول</span>
+            </div>
+            <div class="top-item" id="myLocationItem">
+                <i class="fas fa-location-dot"></i>
+                <span>My Location</span>
+            </div>
+            <div class="top-item" id="cameraItem">
+                <i class="fas fa-camera"></i>
+                <span>كاميرا المباني</span>
+            </div>
+            <div class="top-item" id="dashboardBtn">
+                <i class="fas fa-chart-line"></i>
+                <span>Dashboard</span>
+            </div>
+            <div class="top-item" id="logoutItem">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>تسجيل خروج</span>
+            </div>
+        </div>
+
+        <div id="measureUnitMenu" class="measure-unit-menu">
+            <div class="unit-item" data-unit="meter"><i class="fas fa-ruler"></i><span>متر (m)</span></div>
+            <div class="unit-item" data-unit="cm"><i class="fas fa-ruler"></i><span>سنتيمتر (cm)</span></div>
+            <div class="unit-item" data-unit="km"><i class="fas fa-road"></i><span>كيلومتر (km)</span></div>
+        </div>
+
+        <div class="drawing-tools">
+            <div class="drawing-header" id="drawingHeader">
+                <i class="fas fa-draw-polygon"></i>
+                <span>أدوات الرسم</span>
+            </div>
+            <div class="drawing-buttons">
+                <button class="draw-btn" id="drawPoint"><i class="fas fa-map-marker-alt"></i><span>نقطة</span></button>
+                <button class="draw-btn" id="drawLine"><i class="fas fa-draw-polygon"></i><span>خط</span></button>
+                <button class="draw-btn" id="drawPolygon"><i class="fas fa-shapes"></i><span>مضلع</span></button>
+                <button class="draw-btn" id="drawCircle"><i class="fas fa-circle"></i><span>دائرة</span></button>
+                <button class="draw-btn" id="drawRectangle"><i class="fas fa-square"></i><span>مستطيل</span></button>
+                <div class="draw-divider"></div>
+                <button class="draw-btn" id="cancelDrawing"><i class="fas fa-times"></i><span>إلغاء</span></button>
+                <button class="draw-btn" id="clearAllDrawings"><i class="fas fa-trash-alt"></i><span>مسح الكل</span></button>
+                <button class="draw-btn" id="exportDrawings"><i class="fas fa-download"></i><span>تصدير</span></button>
+            </div>
+        </div>
+
+        <input type="file" id="profileImageInput" accept="image/*" style="display: none;">
+        <input type="file" id="layerFileInput" accept=".geojson,.json,.kml,.kmz,.zip" style="display: none;">
+
+        <div id="layersMenu" class="layers-menu">
+            <div class="menu-item" data-layer="satellite"><i class="fas fa-satellite"></i><span>Google Earth</span></div>
+            <div class="menu-item" data-layer="street"><i class="fas fa-road"></i><span>خريطة الشوارع</span></div>
+            <div class="menu-item" data-layer="terrain"><i class="fas fa-mountain"></i><span>خرائط التضاريس</span></div>
+            <div class="menu-item" data-layer="dark"><i class="fas fa-moon"></i><span>خريطة داكنة</span></div>
+        </div>
+
+        <div id="addedLayersList" class="added-layers-list">
+            <div class="layers-header"><span>الطبقات المضافة</span><i class="fas fa-times" id="closeLayersList"></i></div>
+            <div id="layersListContent" class="layers-list-content"><div class="empty-layers">لا توجد طبقات مضافة</div></div>
+        </div>
+
+        <div id="measureResult" class="measure-result" style="display: none;">
+            <div class="measure-result-content">
+                <i class="fas fa-ruler-combined"></i>
+                <span id="measureValue">0</span>
+                <span id="measureUnit">متر</span>
+                <button id="closeMeasureResult"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+
+        <div class="leaflet-control-minimap"></div>
+
+        <div class="scale-control" id="scaleControl">
+            <div class="scale-bar">
+                <div class="scale-line-simple" id="scaleLine"></div>
+                <div class="scale-text-simple" id="scaleText">0 m</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.min.js"></script>
+    <script src="https://unpkg.com/shpjs@latest/dist/shp.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-omnivore/0.3.3/leaflet-omnivore.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/drawing.js"></script>
+    <script src="js/measure.js"></script>
+    <script src="js/map-info.js"></script>
+    <script src="js/tools-bar.js"></script>
+    <script src="js/search-box.js"></script>
+    <script src="js/area-measure.js"></script>
+    <script src="js/layer-table.js"></script>
+    <script src="js/camera-building.js"></script>
+    <script src="js/search-box.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>تسجيل الدخول | GeoNex Maps</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+
+<body>
+    <div class="login-page">
+
+        <!-- الخلفية -->
+        <div class="login-bg"></div>
+        <div class="overlay-dark"></div>
+
+        <!-- نموذج تسجيل الدخول -->
+        <div class="login-container" id="loginContainer">
+            <div class="login-card">
+
+                <!-- الشعار -->
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h2 class="logo-text">
+                        <span class="geonex">GeoNex</span>
+                        <span class="maps">Maps</span>
+                    </h2>
+                    <p class="logo-sub">Next Generation Mapping</p>
+                </div>
+
+                <!-- عنوان النموذج -->
+                <div class="form-header">
+                    <h3>مرحباً بك</h3>
+                    <p>سجل دخولك للوصول إلى الخرائط الذكية</p>
+                </div>
+
+                <!-- فورم تسجيل الدخول -->
+                <form id="loginForm">
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <input type="text" id="loginUsername" placeholder="اسم المستخدم" autocomplete="off" required>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <input type="password" id="loginPassword" placeholder="كلمة المرور" required>
+                        <button type="button" class="toggle-password" data-target="loginPassword">
+                            <i class="fas fa-eye-slash"></i>
+                        </button>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="rememberMe">
+                            <span class="checkmark"></span>
+                            <span class="checkbox-text">تذكرني</span>
+                        </label>
+                        <!-- زر "نسيت كلمة المرور" المعدل -->
+                        <a href="#" class="forgot-link" id="forgotPasswordBtn">نسيت كلمة المرور؟</a>
+                    </div>
+
+                    <button type="submit" class="login-btn">
+                        <span>دخول</span>
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                </form>
+
+                <!-- خط فاصل -->
+                <div class="divider">
+                    <span>أو</span>
+                </div>
+
+                <!-- رابط إنشاء حساب -->
+                <div class="signup-link">
+                    <span>ليس لديك حساب؟</span>
+                    <a href="#" id="showRegisterBtn">إنشاء حساب جديد</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- نموذج إنشاء حساب جديد (مخفي في البداية) -->
+        <div class="register-container" id="registerContainer" style="display: none;">
+            <div class="login-card">
+
+                <!-- الشعار -->
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h2 class="logo-text">
+                        <span class="geonex">GeoNex</span>
+                        <span class="maps">Maps</span>
+                    </h2>
+                    <p class="logo-sub">إنشاء حساب جديد</p>
+                </div>
+
+                <!-- فورم التسجيل -->
+                <form id="registerForm">
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <input type="text" id="regUsername" placeholder="اسم المستخدم" required>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <input type="text" id="regName" placeholder="الاسم الكامل" required>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <input type="email" id="regEmail" placeholder="البريد الإلكتروني" required>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <input type="password" id="regPassword" placeholder="كلمة المرور" required>
+                        <button type="button" class="toggle-password" data-target="regPassword">
+                            <i class="fas fa-eye-slash"></i>
+                        </button>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <input type="password" id="regConfirmPassword" placeholder="تأكيد كلمة المرور" required>
+                        <button type="button" class="toggle-password" data-target="regConfirmPassword">
+                            <i class="fas fa-eye-slash"></i>
+                        </button>
+                    </div>
+
+                    <button type="submit" class="login-btn">
+                        <span>إنشاء حساب</span>
+                        <i class="fas fa-user-plus"></i>
+                    </button>
+                </form>
+
+                <!-- خط فاصل -->
+                <div class="divider">
+                    <span>أو</span>
+                </div>
+
+                <!-- رجوع لتسجيل الدخول -->
+                <div class="signup-link">
+                    <span>لديك حساب بالفعل؟</span>
+                    <a href="#" id="showLoginBtn">تسجيل الدخول</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- نموذج استعادة كلمة المرور (جديد) -->
+        <div class="forgot-container" id="forgotContainer" style="display: none;">
+            <div class="login-card">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <h2 class="logo-text">
+                        <span class="geonex">GeoNex</span>
+                        <span class="maps">Maps</span>
+                    </h2>
+                    <p class="logo-sub">استعادة كلمة المرور</p>
+                </div>
+
+                <div class="form-header">
+                    <h3>نسيت كلمة المرور؟</h3>
+                    <p>أدخل بريدك الإلكتروني لإعادة تعيين كلمة المرور</p>
+                </div>
+
+                <form id="forgotForm">
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <input type="email" id="forgotEmail" placeholder="البريد الإلكتروني" required>
+                    </div>
+
+                    <button type="submit" class="login-btn">
+                        <span>إرسال رابط الاستعادة</span>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+
+                <div class="divider">
+                    <span>أو</span>
+                </div>
+
+                <div class="signup-link">
+                    <span>تذكرت كلمة المرور؟</span>
+                    <a href="#" id="backToLoginBtn">تسجيل الدخول</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- نموذج إعادة تعيين كلمة المرور (بعد التحقق) -->
+        <div class="forgot-container" id="resetContainer" style="display: none;">
+            <div class="login-card">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <i class="fas fa-lock-open"></i>
+                    </div>
+                    <h2 class="logo-text">
+                        <span class="geonex">GeoNex</span>
+                        <span class="maps">Maps</span>
+                    </h2>
+                    <p class="logo-sub">إعادة تعيين كلمة المرور</p>
+                </div>
+
+                <div class="form-header">
+                    <h3>تعيين كلمة مرور جديدة</h3>
+                    <p id="resetUserEmail" style="color:#0a2b4e; font-weight:bold;"></p>
+                </div>
+
+                <form id="resetForm">
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <input type="password" id="newPassword" placeholder="كلمة المرور الجديدة" required>
+                        <button type="button" class="toggle-password" data-target="newPassword">
+                            <i class="fas fa-eye-slash"></i>
+                        </button>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <input type="password" id="confirmNewPassword" placeholder="تأكيد كلمة المرور الجديدة" required>
+                        <button type="button" class="toggle-password" data-target="confirmNewPassword">
+                            <i class="fas fa-eye-slash"></i>
+                        </button>
+                    </div>
+
+                    <button type="submit" class="login-btn">
+                        <span>تحديث كلمة المرور</span>
+                        <i class="fas fa-save"></i>
+                    </button>
+                </form>
+
+                <div class="divider">
+                    <span>أو</span>
+                </div>
+
+                <div class="signup-link">
+                    <a href="#" id="backToLoginFromResetBtn">تسجيل الدخول</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- حقوق الملكية -->
+        <div class="login-footer">
+            <i class="fas fa-copyright"></i> 2025 GeoNex Maps | Created by Mohamed Adel
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/login.js"></script>
+</body>
+
+</html>

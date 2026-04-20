@@ -1,0 +1,1611 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+}
+
+.map-page {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+}
+
+#map {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+/* ========== أزرار التكبير والتصغير المخصصة (أعلى أقصى الشمال) ========== */
+.custom-zoom-buttons {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.custom-zoom-btn {
+    width: 45px;
+    height: 45px;
+    background: rgba(10, 43, 78, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    color: #7bc5e8;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.custom-zoom-btn:hover {
+    background: #2c7da0;
+    color: #ffffff;
+    transform: translateY(-2px);
+    border-color: #61a5c2;
+}
+
+.custom-zoom-btn:active {
+    transform: translateY(0);
+}
+
+/* إخفاء أزرار Leaflet الافتراضية */
+.leaflet-control-zoom {
+    display: none !important;
+}
+
+/* ========== أدوات الرسم (تحت أزرار الزوم) ========== */
+.drawing-tools {
+    position: fixed;
+    top: 90px;
+    left: 20px;
+    z-index: 150;
+    background: rgba(10, 43, 78, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    width: 50px;
+}
+
+.drawing-tools:hover {
+    width: 160px;
+    border-radius: 20px;
+}
+
+.drawing-header {
+    padding: 12px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+}
+
+.drawing-tools:hover .drawing-header {
+    justify-content: flex-start;
+    padding: 12px 16px;
+}
+
+.drawing-header i:first-child {
+    color: #7bc5e8;
+    font-size: 18px;
+}
+
+.drawing-header span {
+    display: none;
+    margin-right: 10px;
+    font-size: 12px;
+}
+
+.drawing-tools:hover .drawing-header span {
+    display: inline;
+}
+
+.drawing-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 8px;
+}
+
+.draw-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 40px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: white;
+    font-size: 12px;
+    width: 34px;
+    height: 34px;
+}
+
+.drawing-tools:hover .draw-btn {
+    width: auto;
+    justify-content: flex-start;
+    padding: 8px 12px;
+    gap: 8px;
+}
+
+.draw-btn i {
+    font-size: 14px;
+    color: #7bc5e8;
+    min-width: 18px;
+    text-align: center;
+}
+
+.draw-btn span {
+    display: none;
+    margin-right: 8px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.drawing-tools:hover .draw-btn span {
+    display: inline;
+}
+
+.draw-btn:hover {
+    background: #2c7da0;
+    border-color: #61a5c2;
+    transform: translateX(-3px);
+}
+
+.draw-btn:hover i,
+.draw-btn:hover span {
+    color: #ffffff;
+}
+
+.draw-btn.active {
+    background: #2c7da0;
+    border-color: #61a5c2;
+}
+
+.draw-btn.active i,
+.draw-btn.active span {
+    color: #ffffff;
+}
+
+#clearAllDrawings {
+    background: rgba(220, 53, 69, 0.2);
+    border-color: rgba(220, 53, 69, 0.4);
+}
+
+#clearAllDrawings:hover {
+    background: rgba(220, 53, 69, 0.7);
+    border-color: rgba(220, 53, 69, 0.8);
+}
+
+#clearAllDrawings i {
+    color: #ff6666;
+}
+
+#exportDrawings {
+    background: rgba(46, 204, 113, 0.2);
+    border-color: rgba(46, 204, 113, 0.4);
+}
+
+#exportDrawings:hover {
+    background: rgba(46, 204, 113, 0.7);
+    border-color: rgba(46, 204, 113, 0.8);
+}
+
+#exportDrawings i {
+    color: #6eec8e;
+}
+
+.draw-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.15);
+    margin: 8px 0;
+}
+
+/* ========== بوكس ماب (MiniMap) ========== */
+.leaflet-control-minimap {
+    border: 3px solid rgba(10, 43, 78, 0.8) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3) !important;
+    background: white !important;
+    bottom: 55px !important;
+    left: 20px !important;
+    right: auto !important;
+    position: fixed !important;
+}
+
+.leaflet-control-minimap-toggle-display {
+    background: #0a2b4e !important;
+    border-radius: 50% !important;
+    color: white !important;
+    bottom: 5px !important;
+    right: 5px !important;
+    width: 24px !important;
+    height: 24px !important;
+    line-height: 24px !important;
+}
+
+/* ========== مقياس الرسم - أسفل البوكس ماب بمسافة صغيرة ========== */
+.scale-control {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 200;
+    background: rgba(10, 43, 78, 0.85);
+    backdrop-filter: blur(10px);
+    border-radius: 8px;
+    padding: 6px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    direction: ltr;
+    transition: all 0.2s ease;
+}
+
+.scale-control:hover {
+    background: rgba(10, 43, 78, 0.95);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+.scale-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+
+.scale-line-simple {
+    height: 2px;
+    background: #7bc5e8;
+    position: relative;
+    transition: width 0.2s ease;
+}
+
+.scale-line-simple::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -5px;
+    width: 1.5px;
+    height: 12px;
+    background: #7bc5e8;
+}
+
+.scale-line-simple::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: -5px;
+    width: 1.5px;
+    height: 12px;
+    background: #7bc5e8;
+}
+
+.scale-text-simple {
+    font-size: 11px;
+    font-weight: 600;
+    color: #7bc5e8;
+    letter-spacing: 0.5px;
+    font-family: monospace;
+}
+
+/* ========== زر تسجيل الخروج - أسفل أقصى اليمين ========== */
+#logoutItem {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    justify-content: center;
+    background: rgba(10, 43, 78, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 40px;
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    width: 140px;
+    min-width: 140px;
+    height: 46px;
+    z-index: 100;
+}
+
+/* تحسين مظهر التحكمات الأخرى */
+.leaflet-control-attribution {
+    background: rgba(10, 43, 78, 0.7) !important;
+    backdrop-filter: blur(5px) !important;
+    color: #7bc5e8 !important;
+    font-size: 9px !important;
+    padding: 2px 8px !important;
+    border-radius: 20px !important;
+    bottom: 0 !important;
+    position: fixed !important;
+    left: 0 !important;
+    right: auto !important;
+}
+
+.leaflet-control-attribution a {
+    color: #7bc5e8 !important;
+}
+
+/* ========== الأزرار العلوية (الجانب الأيمن) ========== */
+.top-buttons {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-end;
+}
+
+#logoItem,
+#layersItem,
+#addLayerItem,
+#myLocationItem,
+#cameraItem,
+#measureDistanceItem {
+    background: rgba(10, 43, 78, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 40px;
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    width: 140px;
+    min-width: 140px;
+    height: 46px;
+    justify-content: flex-start;
+}
+
+/* ========== أيقونات الأزرار ========== */
+#layersItem i:first-child,
+#addLayerItem i:first-child,
+#myLocationItem i:first-child,
+#cameraItem i:first-child,
+#logoutItem i,
+#measureDistanceItem i:first-child {
+    font-size: 14px;
+    color: #7bc5e8;
+    width: 32px;
+    text-align: center;
+}
+
+/* ========== نصوص الأزرار ========== */
+#layersItem span,
+#addLayerItem span,
+#myLocationItem span,
+#cameraItem span,
+#logoutItem span,
+#measureDistanceItem span {
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+    flex: 1;
+    text-align: right;
+}
+
+/* ========== تأثير التمرير (Hover) ========== */
+#logoItem:hover,
+#layersItem:hover,
+#addLayerItem:hover,
+#myLocationItem:hover,
+#cameraItem:hover,
+#logoutItem:hover,
+#measureDistanceItem:hover,
+.custom-zoom-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+    background: #2c7da0;
+    border-color: #61a5c2;
+}
+
+#logoItem:hover i,
+#layersItem:hover i,
+#addLayerItem:hover i,
+#myLocationItem:hover i,
+#cameraItem:hover i,
+#logoutItem:hover i,
+#measureDistanceItem:hover i {
+    color: #ffffff;
+}
+
+#logoItem:hover span,
+#layersItem:hover span,
+#addLayerItem:hover span,
+#myLocationItem:hover span,
+#cameraItem:hover span,
+#logoutItem:hover span,
+#measureDistanceItem:hover span {
+    color: #ffffff;
+}
+
+/* ========== الأزرار عند التفعيل ========== */
+#cameraItem.active,
+#measureDistanceItem.active,
+#layersItem.active {
+    background: #2c7da0;
+    border-color: #61a5c2;
+}
+
+#cameraItem.active i,
+#measureDistanceItem.active i,
+#layersItem.active i {
+    color: #ffffff;
+}
+
+#layersItem.active #dropdownArrow {
+    color: #ffffff;
+    transform: rotate(180deg);
+}
+
+/* Avatar */
+.user-avatar {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, #7bc5e8, #0a2b4e);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.user-avatar::after {
+    content: '';
+    position: absolute;
+    bottom: 0px;
+    right: 0px;
+    width: 8px;
+    height: 8px;
+    background-color: #4ade80;
+    border-radius: 50%;
+    border: 1.5px solid #0a2b4e;
+}
+
+#avatarInitials {
+    font-size: 12px;
+    font-weight: bold;
+    color: white;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1;
+    gap: 2px;
+}
+
+.user-name-wrapper {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    align-items: baseline;
+}
+
+.maps-text,
+.geonex-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.user-status {
+    font-size: 9px;
+    color: #7bc5e8;
+}
+
+#dropdownArrow {
+    font-size: 10px;
+    color: #7bc5e8;
+    transition: transform 0.3s ease;
+}
+
+/* ========== القائمة المنبثقة (BaseMap) ========== */
+.layers-menu {
+    position: absolute;
+    background: rgba(10, 43, 78, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 10px;
+    width: 140px;
+    display: none;
+    z-index: 200;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.layers-menu.show {
+    display: block;
+}
+
+.menu-item {
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.menu-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.menu-item.active {
+    background: #2c7da0;
+}
+
+.menu-item i {
+    font-size: 12px;
+    color: #7bc5e8;
+    width: 20px;
+}
+
+.menu-item span {
+    font-size: 11px;
+    color: #ffffff;
+}
+
+.menu-item.active i,
+.menu-item.active span {
+    color: #ffffff;
+}
+
+/* ========== قائمة الطبقات المضافة ========== */
+.added-layers-list {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    width: 250px;
+    background: rgba(10, 43, 78, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: none;
+    z-index: 150;
+}
+
+.added-layers-list.show {
+    display: block;
+}
+
+.layers-header {
+    padding: 10px 15px;
+    background: rgba(0, 0, 0, 0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+    font-size: 13px;
+}
+
+#closeLayersList {
+    cursor: pointer;
+    color: #7bc5e8;
+}
+
+.layers-list-content {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.layer-item {
+    padding: 10px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.layer-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+}
+
+.layer-info i {
+    font-size: 14px;
+    color: #7bc5e8;
+    width: 24px;
+}
+
+.layer-name {
+    font-size: 12px;
+    color: white;
+}
+
+.layer-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.layer-actions i {
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.toggle-visibility {
+    color: #7bc5e8;
+}
+
+.remove-layer {
+    color: #ff4444;
+}
+
+.empty-layers {
+    padding: 20px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* ========== رسائل التحميل ========== */
+.location-loading {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.drawing-info {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: fadeOut 2s ease forwards;
+}
+
+@keyframes fadeOut {
+    0% { opacity: 0; }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* ========== التوافق مع الجوال ========== */
+@media (max-width: 600px) {
+    .top-buttons {
+        top: 10px;
+        right: 10px;
+        gap: 8px;
+    }
+
+    #logoItem,
+    #layersItem,
+    #addLayerItem,
+    #myLocationItem,
+    #cameraItem,
+    #logoutItem,
+    #measureDistanceItem {
+        width: 120px;
+        height: 42px;
+        padding: 4px 12px;
+    }
+
+    .added-layers-list {
+        width: 220px;
+    }
+    
+    .scale-control {
+        bottom: 15px;
+        left: 15px;
+        padding: 4px 10px;
+    }
+    
+    .scale-text-simple {
+        font-size: 9px;
+    }
+    
+    .scale-line-simple {
+        height: 1.5px;
+    }
+    
+    .scale-line-simple::before,
+    .scale-line-simple::after {
+        height: 8px;
+        top: -4px;
+    }
+    
+    .custom-zoom-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 16px;
+    }
+    
+    .custom-zoom-buttons {
+        top: 10px;
+        left: 10px;
+        gap: 8px;
+    }
+    
+    .drawing-tools {
+        top: 80px;
+        left: 10px;
+        width: 42px;
+    }
+    
+    .drawing-tools:hover {
+        width: 140px;
+    }
+    
+    .draw-btn {
+        width: 28px;
+        height: 28px;
+        padding: 5px;
+    }
+    
+    .draw-btn i {
+        font-size: 12px;
+    }
+    
+    .drawing-tools:hover .draw-btn {
+        padding: 6px 10px;
+    }
+    
+    .drawing-header {
+        padding: 10px 6px;
+    }
+    
+    .drawing-tools:hover .drawing-header {
+        padding: 10px 12px;
+    }
+    
+    .drawing-header i:first-child {
+        font-size: 14px;
+    }
+    
+    .drawing-header span {
+        font-size: 11px;
+    }
+    
+    .leaflet-control-minimap {
+        bottom: 50px !important;
+        left: 15px !important;
+        width: 100px !important;
+        height: 100px !important;
+    }
+    
+    #logoutItem {
+        bottom: 15px;
+        right: 15px;
+        width: 120px;
+        height: 42px;
+    }
+}
+
+/* ========== قائمة وحدات القياس ========== */
+.measure-unit-menu {
+    position: absolute;
+    top: 310px;
+    right: 20px;
+    background: rgba(10, 43, 78, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    width: 140px;
+    display: none;
+    z-index: 200;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+}
+
+.measure-unit-menu.show {
+    display: block;
+    animation: slideDown 0.2s ease;
+}
+
+.unit-item {
+    padding: 10px 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.unit-item:last-child {
+    border-bottom: none;
+}
+
+.unit-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.unit-item.active {
+    background: #2c7da0;
+}
+
+.unit-item i {
+    font-size: 14px;
+    color: #7bc5e8;
+    width: 24px;
+}
+
+.unit-item span {
+    font-size: 12px;
+    color: white;
+}
+
+.unit-item.active i,
+.unit-item.active span {
+    color: #ffffff;
+}
+
+/* ========== نتيجة القياس ========== */
+.measure-result {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    animation: slideUp 0.3s ease;
+}
+
+.measure-result-content {
+    background: rgba(10, 43, 78, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 50px;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.measure-result-content i {
+    font-size: 18px;
+    color: #ffaa00;
+}
+
+.measure-result-content span {
+    font-size: 16px;
+    font-weight: bold;
+    color: white;
+}
+
+#measureUnit {
+    color: #7bc5e8;
+    font-size: 14px;
+}
+
+#closeMeasureResult {
+    background: none;
+    border: none;
+    color: #ff4444;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 5px;
+    margin-right: 5px;
+}
+
+#closeMeasureResult:hover {
+    color: #ff8888;
+    transform: scale(1.1);
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+/* ========== نافذة معاينة الصورة ========== */
+.image-preview-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+}
+
+.image-preview-content {
+    background: #0a2b4e;
+    border-radius: 20px;
+    padding: 20px;
+    max-width: 90%;
+    max-height: 90%;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.image-preview-content img {
+    max-width: 100%;
+    max-height: 60vh;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.image-preview-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 15px;
+}
+
+.image-preview-buttons button {
+    padding: 10px 25px;
+    border: none;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-save-image {
+    background: #4ade80;
+    color: #0a2b4e;
+}
+
+.btn-save-image:hover {
+    background: #22c55e;
+    transform: scale(1.05);
+}
+
+.btn-cancel-image {
+    background: #ef4444;
+    color: white;
+}
+
+.btn-cancel-image:hover {
+    background: #dc2626;
+    transform: scale(1.05);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.image-marker-popup {
+    direction: rtl;
+    text-align: center;
+    min-width: 200px;
+}
+
+.image-marker-popup img {
+    max-width: 180px;
+    border-radius: 10px;
+    margin-top: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.image-marker-popup .popup-title {
+    font-weight: bold;
+    color: #0a2b4e;
+    margin-bottom: 5px;
+}
+
+.image-marker-popup .popup-date {
+    font-size: 10px;
+    color: #666;
+}
+
+.delete-image-btn {
+    margin-top: 8px;
+    background: #ef4444;
+    border: none;
+    padding: 5px 12px;
+    border-radius: 20px;
+    color: white;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.delete-image-btn:hover {
+    background: #dc2626;
+    transform: scale(1.05);
+}
+
+/* ========== شريط معلومات الخريطة (Map Info Panel) ========== */
+.map-info-panel {
+    position: fixed;
+    bottom: 20px;
+    right: 180px;
+    background: rgba(10, 43, 78, 0.9);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 8px 15px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    z-index: 100;
+    direction: ltr;
+    font-family: monospace;
+    font-size: 11px;
+    min-width: 220px;
+}
+
+.map-info-panel .info-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+    color: #7bc5e8;
+}
+
+.map-info-panel .info-row i {
+    width: 20px;
+    font-size: 12px;
+    color: #7bc5e8;
+}
+
+.map-info-panel .info-row span {
+    color: #ffffff;
+}
+
+#infoLat, #infoLng, #infoZoom, #infoLayer, #infoScale {
+    font-weight: bold;
+    color: #ffaa00;
+}
+
+/* ========== شريط الأدوات الإضافية (Tools Bar) ========== */
+.tools-bar {
+    position: fixed;
+    bottom: 100px;
+    right: 20px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tool-item {
+    background: rgba(10, 43, 78, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 40px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    width: 140px;
+    height: 40px;
+}
+
+.tool-item i {
+    font-size: 14px;
+    color: #7bc5e8;
+    width: 28px;
+    text-align: center;
+}
+
+.tool-item span {
+    font-size: 12px;
+    font-weight: 500;
+    color: #ffffff;
+}
+
+.tool-item:hover {
+    background: #2c7da0;
+    transform: translateX(-3px);
+}
+
+.tool-item:hover i,
+.tool-item:hover span {
+    color: #ffffff;
+}
+
+.tool-item.active {
+    background: #2c7da0;
+    border-color: #61a5c2;
+}
+
+.tool-item.active i {
+    color: #ffaa00;
+}
+
+/* ========== نافذة بحث عن الأماكن (Search Box) ========== */
+.search-container {
+    position: fixed;
+    top: 80px;
+    right: 180px;
+    z-index: 300;
+    width: 350px;
+    background: rgba(10, 43, 78, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.search-box i {
+    color: #7bc5e8;
+    font-size: 14px;
+    margin-left: 10px;
+}
+
+.search-box input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 13px;
+    outline: none;
+    padding: 8px 0;
+}
+
+.search-box input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.search-box button {
+    background: transparent;
+    border: none;
+    color: #ff4444;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.search-results {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.search-result-item {
+    padding: 10px 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.2s;
+}
+
+.search-result-item:hover {
+    background: rgba(44, 125, 160, 0.5);
+}
+
+.search-result-item i {
+    color: #7bc5e8;
+    width: 24px;
+}
+
+.search-result-item .result-info {
+    flex: 1;
+}
+
+.search-result-item .result-name {
+    color: white;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.search-result-item .result-address {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 10px;
+    margin-top: 2px;
+}
+
+.search-result-item .result-coord {
+    color: #ffaa00;
+    font-size: 10px;
+    font-family: monospace;
+}
+
+.empty-results {
+    padding: 20px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 12px;
+}
+
+/* ========== جدول الطبقات (Layer Table) ========== */
+.layer-table-container {
+    position: fixed;
+    bottom: 20px;
+    right: 180px;
+    z-index: 250;
+    width: 500px;
+    max-height: 400px;
+    background: rgba(10, 43, 78, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+    direction: rtl;
+}
+
+.layer-table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    background: rgba(0, 0, 0, 0.3);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.layer-table-header h4 {
+    color: white;
+    font-size: 14px;
+    margin: 0;
+}
+
+.layer-table-header h4 i {
+    color: #7bc5e8;
+    margin-left: 8px;
+}
+
+.layer-table-header button {
+    background: transparent;
+    border: none;
+    color: #ff4444;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.layer-table-content {
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+#layerTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+#layerTable th,
+#layerTable td {
+    padding: 10px 8px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+#layerTable th {
+    background: rgba(0, 0, 0, 0.3);
+    color: #7bc5e8;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+}
+
+#layerTable td {
+    color: #ffffff;
+}
+
+#layerTable .empty-row td {
+    text-align: center;
+    color: rgba(255, 255, 255, 0.5);
+    padding: 20px;
+}
+
+.layer-table-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.layer-table-actions i {
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.layer-table-actions i:hover {
+    transform: scale(1.1);
+}
+
+.layer-visibility-icon {
+    color: #7bc5e8;
+}
+
+.layer-visibility-icon.hidden {
+    color: #ff4444;
+}
+
+.layer-delete-icon {
+    color: #ff6666;
+}
+
+.layer-delete-icon:hover {
+    color: #ff4444;
+}
+
+.opacity-slider {
+    width: 80px;
+    height: 3px;
+    cursor: pointer;
+    background: #2c7da0;
+    border-radius: 3px;
+}
+
+/* ========== نتيجة قياس المساحة ========== */
+.area-measure-result {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    animation: slideUp 0.3s ease;
+}
+
+.area-measure-content {
+    background: rgba(10, 43, 78, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 50px;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.area-measure-content i {
+    font-size: 18px;
+    color: #ffaa00;
+}
+
+.area-measure-content span {
+    font-size: 16px;
+    font-weight: bold;
+    color: white;
+}
+
+#areaMeasureUnit {
+    color: #7bc5e8;
+    font-size: 14px;
+}
+
+#closeAreaResult {
+    background: none;
+    border: none;
+    color: #ff4444;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 5px;
+    margin-right: 5px;
+}
+
+#closeAreaResult:hover {
+    color: #ff8888;
+    transform: scale(1.1);
+}
+
+/* ========== التوافق مع الجوال ========== */
+@media (max-width: 700px) {
+    .map-info-panel {
+        bottom: 15px;
+        right: 15px;
+        font-size: 9px;
+        min-width: 180px;
+        padding: 5px 10px;
+    }
+    
+    .tools-bar {
+        bottom: 80px;
+        right: 10px;
+    }
+    
+    .tool-item {
+        width: 120px;
+        height: 35px;
+        padding: 5px 12px;
+    }
+    
+    .tool-item i {
+        font-size: 12px;
+        width: 24px;
+    }
+    
+    .tool-item span {
+        font-size: 10px;
+    }
+    
+    .search-container {
+        top: 70px;
+        right: 10px;
+        width: 280px;
+    }
+    
+    .layer-table-container {
+        right: 10px;
+        width: 95%;
+        max-width: 95%;
+    }
+    
+    #layerTable th,
+    #layerTable td {
+        padding: 6px 4px;
+        font-size: 10px;
+    }
+    
+    .opacity-slider {
+        width: 50px;
+    }
+}
+/* ========== كاميرا المباني ========== */
+#cameraModal {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* بوب أب بيانات المبنى */
+.building-popup {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.building-popup table tr td:first-child {
+    color: #7bc5e8;
+}
+
+.building-popup table tr td:last-child {
+    font-weight: 500;
+}
+
+.leaflet-popup-content-wrapper {
+    background: rgba(10, 43, 78, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.leaflet-popup-tip {
+    background: rgba(10, 43, 78, 0.95);
+}
+
+/* أيقونة الكاميرا */
+.building-photo-icon div {
+    transition: transform 0.2s ease;
+}
+
+.building-photo-icon div:hover {
+    transform: scale(1.1);
+}
+
+/* زر الكاميرا في الأزرار العلوية */
+#cameraItem i:first-child {
+    font-size: 14px;
+    color: #7bc5e8;
+    width: 32px;
+    text-align: center;
+}
+
+#cameraItem span {
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+    flex: 1;
+    text-align: right;
+}
+/* ========== زر Dashboard (مطابق تماماً لزر My Location) ========== */
+#dashboardBtn {
+    background: rgba(10, 43, 78, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 40px;
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    width: 140px;
+    min-width: 140px;
+    height: 46px;
+    justify-content: flex-start;
+}
+
+#dashboardBtn i:first-child {
+    font-size: 14px;
+    color: #7bc5e8;
+    width: 32px;
+    text-align: center;
+}
+
+#dashboardBtn span {
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+    flex: 1;
+    text-align: right;
+}
+
+#dashboardBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+    background: #2c7da0;
+    border-color: #61a5c2;
+}
+
+#dashboardBtn:hover i,
+#dashboardBtn:hover span {
+    color: #ffffff;
+}
+/* ========== تحسينات تصدير الخريطة ========== */
+#map {
+    background: #0a1a2f;
+}
+
+/* ضمان أن الخريطة تظهر بشكل صحيح عند التصدير */
+.html2canvas-container {
+    position: absolute !important;
+    z-index: 9999 !important;
+}
